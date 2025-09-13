@@ -1,0 +1,762 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CodeLearn - Programming Education Platform</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            color: #333;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+            color: white;
+        }
+
+        .header h1 {
+            font-size: 3rem;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+
+        .header p {
+            font-size: 1.2rem;
+            opacity: 0.9;
+        }
+
+        .main-container {
+            display: grid;
+            grid-template-columns: 1fr 400px;
+            gap: 20px;
+            background: white;
+            border-radius: 15px;
+            padding: 30px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+            min-height: 800px;
+        }
+
+        .code-section {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .toolbar {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            align-items: center;
+        }
+
+        .btn {
+            background: linear-gradient(45deg, #667eea, #764ba2);
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(102, 126, 234, 0.3);
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn.secondary {
+            background: linear-gradient(45deg, #43cea2, #185a9d);
+        }
+
+        .btn.danger {
+            background: linear-gradient(45deg, #ff6b6b, #ee5a24);
+        }
+
+        .language-select {
+            padding: 12px;
+            border: 2px solid #e1e8ed;
+            border-radius: 8px;
+            background: white;
+            font-size: 14px;
+            cursor: pointer;
+        }
+
+        .code-editor {
+            background: #1e1e1e;
+            color: #d4d4d4;
+            padding: 20px;
+            border-radius: 10px;
+            font-family: 'Courier New', monospace;
+            font-size: 14px;
+            line-height: 1.6;
+            border: none;
+            resize: vertical;
+            min-height: 300px;
+            box-shadow: inset 0 0 20px rgba(0,0,0,0.3);
+        }
+
+        .analysis-panel {
+            background: #f8f9fa;
+            border-radius: 10px;
+            padding: 20px;
+            height: fit-content;
+        }
+
+        .panel-section {
+            margin-bottom: 25px;
+        }
+
+        .panel-section h3 {
+            color: #333;
+            margin-bottom: 15px;
+            font-size: 1.2rem;
+            border-bottom: 2px solid #667eea;
+            padding-bottom: 8px;
+        }
+
+        .error-item, .suggestion-item {
+            background: white;
+            padding: 12px;
+            border-radius: 8px;
+            margin-bottom: 10px;
+            border-left: 4px solid #ff6b6b;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+
+        .suggestion-item {
+            border-left-color: #4ecdc4;
+        }
+
+        .error-type {
+            font-weight: bold;
+            color: #e74c3c;
+            font-size: 0.9rem;
+        }
+
+        .suggestion-type {
+            font-weight: bold;
+            color: #16a085;
+            font-size: 0.9rem;
+        }
+
+        .tutorial-section {
+            background: white;
+            border-radius: 10px;
+            padding: 20px;
+            margin-bottom: 20px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+        }
+
+        .exercise-card {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            padding: 20px;
+            border-radius: 12px;
+            margin-bottom: 15px;
+            cursor: pointer;
+            transition: transform 0.3s ease;
+        }
+
+        .exercise-card:hover {
+            transform: scale(1.02);
+        }
+
+        .exercise-card h4 {
+            margin-bottom: 10px;
+            font-size: 1.1rem;
+        }
+
+        .exercise-card p {
+            opacity: 0.9;
+            font-size: 0.95rem;
+        }
+
+        .tutorial-content {
+            display: none;
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 10px;
+            margin-top: 15px;
+        }
+
+        .tutorial-content.active {
+            display: block;
+        }
+
+        .code-output {
+            background: #000;
+            color: #00ff00;
+            padding: 15px;
+            border-radius: 8px;
+            font-family: 'Courier New', monospace;
+            min-height: 100px;
+            white-space: pre-wrap;
+            overflow-y: auto;
+            max-height: 200px;
+        }
+
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .stat-card {
+            background: white;
+            padding: 15px;
+            border-radius: 10px;
+            text-align: center;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+        }
+
+        .stat-number {
+            font-size: 2rem;
+            font-weight: bold;
+            color: #667eea;
+        }
+
+        .stat-label {
+            font-size: 0.9rem;
+            color: #666;
+            margin-top: 5px;
+        }
+
+        @media (max-width: 768px) {
+            .main-container {
+                grid-template-columns: 1fr;
+                padding: 20px;
+            }
+            
+            .header h1 {
+                font-size: 2rem;
+            }
+        }
+
+        .spinner {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 3px solid #f3f3f3;
+            border-top: 3px solid #3498db;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🚀 CodeLearn</h1>
+            <p>Your Interactive Programming Education Platform</p>
+        </div>
+
+        <div class="main-container">
+            <div class="code-section">
+                <div class="toolbar">
+                    <select id="languageSelect" class="language-select">
+                        <option value="javascript">JavaScript</option>
+                        <option value="python">Python</option>
+                        <option value="java">Java</option>
+                        <option value="cpp">C++</option>
+                    </select>
+                    <button class="btn" onclick="analyzeCode()">🔍 Analyze Code</button>
+                    <button class="btn secondary" onclick="runCode()">▶️ Run Code</button>
+                    <button class="btn danger" onclick="clearCode()">🗑️ Clear</button>
+                    <button class="btn" onclick="generateExercise()">🎯 New Exercise</button>
+                </div>
+
+                <textarea id="codeEditor" class="code-editor" placeholder="// Start coding here...
+// Try writing a simple function or paste your code for analysis
+
+function greetUser(name) {
+    console.log('Hello, ' + name + '!');
+    return 'Welcome to CodeLearn!';
+}
+
+greetUser('Developer');"></textarea>
+
+                <div class="tutorial-section">
+                    <h3>📚 Interactive Tutorials</h3>
+                    <div class="exercise-card" onclick="loadTutorial('variables')">
+                        <h4>Variables & Data Types</h4>
+                        <p>Learn about declaring and using variables in different programming languages</p>
+                    </div>
+                    <div class="exercise-card" onclick="loadTutorial('functions')">
+                        <h4>Functions & Methods</h4>
+                        <p>Master function creation, parameters, and return values</p>
+                    </div>
+                    <div class="exercise-card" onclick="loadTutorial('loops')">
+                        <h4>Loops & Iteration</h4>
+                        <p>Understand for loops, while loops, and iteration patterns</p>
+                    </div>
+                    <div id="tutorialContent" class="tutorial-content"></div>
+                </div>
+
+                <div class="panel-section">
+                    <h3>💻 Output</h3>
+                    <div id="codeOutput" class="code-output">Ready to run your code...</div>
+                </div>
+            </div>
+
+            <div class="analysis-panel">
+                <div class="stats">
+                    <div class="stat-card">
+                        <div class="stat-number" id="linesCount">0</div>
+                        <div class="stat-label">Lines</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-number" id="errorsCount">0</div>
+                        <div class="stat-label">Errors</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-number" id="complexityScore">0</div>
+                        <div class="stat-label">Complexity</div>
+                    </div>
+                </div>
+
+                <div class="panel-section">
+                    <h3>🐛 Error Detection</h3>
+                    <div id="errorsList">
+                        <p style="color: #666; font-style: italic;">No errors detected. Click "Analyze Code" to check your code.</p>
+                    </div>
+                </div>
+
+                <div class="panel-section">
+                    <h3>💡 Debugging Suggestions</h3>
+                    <div id="suggestionsList">
+                        <p style="color: #666; font-style: italic;">Write some code to get personalized suggestions!</p>
+                    </div>
+                </div>
+
+                <div class="panel-section">
+                    <h3>🎯 Generated Exercise</h3>
+                    <div id="exerciseContainer">
+                        <p style="color: #666; font-style: italic;">Click "New Exercise" to get a coding challenge!</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Code analysis and error detection engine
+        class CodeAnalyzer {
+            constructor() {
+                this.commonErrors = {
+                    javascript: [
+                        { pattern: /var\s+\w+/g, message: "Consider using 'let' or 'const' instead of 'var'", type: "Style" },
+                        { pattern: /==(?!=)/g, message: "Use '===' for strict equality comparison", type: "Best Practice" },
+                        { pattern: /function\s+\w+\s*\([^)]*\)\s*{[^}]*}/g, message: "Consider using arrow functions for shorter syntax", type: "Style" },
+                        { pattern: /console\.log\(/g, message: "Remove console.log statements in production code", type: "Debug" }
+                    ],
+                    python: [
+                        { pattern: /print\s*\(/g, message: "Consider using logging instead of print for production", type: "Best Practice" },
+                        { pattern: /\brange\(\s*len\(/g, message: "Consider using 'enumerate()' instead of 'range(len())'", type: "Style" },
+                        { pattern: /except:/g, message: "Avoid bare except clauses, specify exception types", type: "Error Handling" }
+                    ],
+                    java: [
+                        { pattern: /System\.out\.println/g, message: "Consider using a logging framework", type: "Best Practice" },
+                        { pattern: /public\s+static\s+void\s+main/g, message: "Main method detected - entry point found", type: "Info" }
+                    ]
+                };
+
+                this.suggestions = {
+                    javascript: [
+                        "Use meaningful variable names",
+                        "Add error handling with try-catch blocks",
+                        "Consider using async/await for asynchronous operations",
+                        "Add JSDoc comments for better documentation"
+                    ],
+                    python: [
+                        "Follow PEP 8 style guidelines",
+                        "Use list comprehensions for better readability",
+                        "Add type hints for better code documentation",
+                        "Consider using virtual environments"
+                    ],
+                    java: [
+                        "Use proper exception handling",
+                        "Follow Java naming conventions",
+                        "Consider using interfaces for better abstraction",
+                        "Add proper access modifiers"
+                    ]
+                };
+
+                this.exercises = {
+                    javascript: [
+                        {
+                            title: "Array Manipulation",
+                            description: "Create a function that finds the maximum number in an array",
+                            starter: "function findMax(arr) {\n    // Your code here\n    return 0;\n}\n\n// Test: console.log(findMax([1, 5, 3, 9, 2]));"
+                        },
+                        {
+                            title: "String Reversal",
+                            description: "Write a function to reverse a string without using built-in reverse()",
+                            starter: "function reverseString(str) {\n    // Your code here\n    return '';\n}"
+                        },
+                        {
+                            title: "Palindrome Checker",
+                            description: "Create a function that checks if a string is a palindrome",
+                            starter: "function isPalindrome(str) {\n    // Your code here\n    return false;\n}"
+                        }
+                    ],
+                    python: [
+                        {
+                            title: "List Comprehension",
+                            description: "Create a list of squares for even numbers from 1 to 20",
+                            starter: "# Create a list of squares for even numbers\nsquares = []\n# Your code here\nprint(squares)"
+                        },
+                        {
+                            title: "Dictionary Operations",
+                            description: "Count the frequency of each character in a string",
+                            starter: "def count_chars(text):\n    # Your code here\n    return {}\n\n# Test\nprint(count_chars('hello world'))"
+                        }
+                    ],
+                    java: [
+                        {
+                            title: "Basic Class",
+                            description: "Create a Student class with name, age, and grade properties",
+                            starter: "public class Student {\n    // Your code here\n    \n    public static void main(String[] args) {\n        // Test your class\n    }\n}"
+                        }
+                    ]
+                };
+
+                this.tutorials = {
+                    variables: {
+                        title: "Variables & Data Types",
+                        content: `
+                        <h4>Understanding Variables</h4>
+                        <p>Variables are containers for storing data. Here's how to declare them in different languages:</p>
+                        
+                        <h5>JavaScript:</h5>
+                        <pre>let name = "John";        // String
+const age = 25;           // Number
+let isStudent = true;     // Boolean</pre>
+
+                        <h5>Python:</h5>
+                        <pre>name = "John"           # String
+age = 25                # Integer
+is_student = True       # Boolean</pre>
+
+                        <h5>Java:</h5>
+                        <pre>String name = "John";
+int age = 25;
+boolean isStudent = true;</pre>
+
+                        <p><strong>Best Practice:</strong> Use descriptive variable names that explain what the data represents.</p>
+                        `
+                    },
+                    functions: {
+                        title: "Functions & Methods",
+                        content: `
+                        <h4>Creating Functions</h4>
+                        <p>Functions are reusable blocks of code that perform specific tasks.</p>
+                        
+                        <h5>JavaScript:</h5>
+                        <pre>function greet(name) {
+    return "Hello, " + name;
+}
+
+// Arrow function
+const greet = (name) => "Hello, " + name;</pre>
+
+                        <h5>Python:</h5>
+                        <pre>def greet(name):
+    return f"Hello, {name}"</pre>
+
+                        <h5>Java:</h5>
+                        <pre>public static String greet(String name) {
+    return "Hello, " + name;
+}</pre>
+
+                        <p><strong>Key Concepts:</strong> Parameters, return values, and scope.</p>
+                        `
+                    },
+                    loops: {
+                        title: "Loops & Iteration",
+                        content: `
+                        <h4>Loop Structures</h4>
+                        <p>Loops allow you to repeat code multiple times.</p>
+                        
+                        <h5>JavaScript:</h5>
+                        <pre>// For loop
+for (let i = 0; i < 5; i++) {
+    console.log(i);
+}
+
+// While loop
+let count = 0;
+while (count < 5) {
+    console.log(count);
+    count++;
+}</pre>
+
+                        <h5>Python:</h5>
+                        <pre># For loop
+for i in range(5):
+    print(i)
+
+# While loop
+count = 0
+while count < 5:
+    print(count)
+    count += 1</pre>
+
+                        <p><strong>Remember:</strong> Always ensure your loops have a way to terminate!</p>
+                        `
+                    }
+                };
+            }
+
+            analyzeCode(code, language) {
+                const errors = [];
+                const suggestions = [];
+                
+                if (!code.trim()) {
+                    return { errors: [], suggestions: ["Start by writing some code!"], complexity: 0 };
+                }
+
+                const languageErrors = this.commonErrors[language] || this.commonErrors.javascript;
+                
+                languageErrors.forEach(errorPattern => {
+                    const matches = code.match(errorPattern.pattern);
+                    if (matches) {
+                        errors.push({
+                            type: errorPattern.type,
+                            message: errorPattern.message,
+                            count: matches.length
+                        });
+                    }
+                });
+
+                // Basic syntax checks
+                if (language === 'javascript') {
+                    const openBraces = (code.match(/{/g) || []).length;
+                    const closeBraces = (code.match(/}/g) || []).length;
+                    if (openBraces !== closeBraces) {
+                        errors.push({
+                            type: "Syntax",
+                            message: "Mismatched braces - check your opening and closing braces",
+                            count: Math.abs(openBraces - closeBraces)
+                        });
+                    }
+
+                    const openParens = (code.match(/\(/g) || []).length;
+                    const closeParens = (code.match(/\)/g) || []).length;
+                    if (openParens !== closeParens) {
+                        errors.push({
+                            type: "Syntax",
+                            message: "Mismatched parentheses",
+                            count: Math.abs(openParens - closeParens)
+                        });
+                    }
+                }
+
+                // Generate contextual suggestions
+                const languageSuggestions = this.suggestions[language] || this.suggestions.javascript;
+                const randomSuggestions = this.shuffleArray([...languageSuggestions]).slice(0, 2);
+                suggestions.push(...randomSuggestions);
+
+                // Calculate complexity (simple heuristic)
+                const complexity = this.calculateComplexity(code);
+
+                return { errors, suggestions, complexity };
+            }
+
+            calculateComplexity(code) {
+                const lines = code.split('\n').filter(line => line.trim()).length;
+                const functions = (code.match(/function|def |class /g) || []).length;
+                const loops = (code.match(/for |while |forEach/g) || []).length;
+                const conditions = (code.match(/if |else |switch/g) || []).length;
+                
+                return Math.min(10, Math.floor((lines * 0.1) + (functions * 2) + (loops * 1.5) + (conditions * 1.2)));
+            }
+
+            shuffleArray(array) {
+                const shuffled = [...array];
+                for (let i = shuffled.length - 1; i > 0; i--) {
+                    const j = Math.floor(Math.random() * (i + 1));
+                    [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
+                }
+                return shuffled;
+            }
+
+            getRandomExercise(language) {
+                const exercises = this.exercises[language] || this.exercises.javascript;
+                return exercises[Math.floor(Math.random() * exercises.length)];
+            }
+
+            getTutorial(topic) {
+                return this.tutorials[topic];
+            }
+        }
+
+        // Initialize the analyzer
+        const analyzer = new CodeAnalyzer();
+
+        // UI Functions
+        function updateStats(code) {
+            const lines = code.split('\n').filter(line => line.trim()).length;
+            document.getElementById('linesCount').textContent = lines;
+        }
+
+        function analyzeCode() {
+            const code = document.getElementById('codeEditor').value;
+            const language = document.getElementById('languageSelect').value;
+            
+            if (!code.trim()) {
+                alert('Please write some code first!');
+                return;
+            }
+
+            const analysis = analyzer.analyzeCode(code, language);
+            
+            // Update stats
+            updateStats(code);
+            document.getElementById('errorsCount').textContent = analysis.errors.length;
+            document.getElementById('complexityScore').textContent = analysis.complexity;
+
+            // Display errors
+            const errorsList = document.getElementById('errorsList');
+            if (analysis.errors.length === 0) {
+                errorsList.innerHTML = '<p style="color: #27ae60; font-style: italic;">✅ No errors detected! Great job!</p>';
+            } else {
+                errorsList.innerHTML = analysis.errors.map(error => 
+                    `<div class="error-item">
+                        <div class="error-type">${error.type} Error</div>
+                        <div>${error.message}</div>
+                        ${error.count > 1 ? `<div style="font-size: 0.8rem; color: #666;">Found ${error.count} occurrences</div>` : ''}
+                    </div>`
+                ).join('');
+            }
+
+            // Display suggestions
+            const suggestionsList = document.getElementById('suggestionsList');
+            suggestionsList.innerHTML = analysis.suggestions.map(suggestion => 
+                `<div class="suggestion-item">
+                    <div class="suggestion-type">💡 Suggestion</div>
+                    <div>${suggestion}</div>
+                </div>`
+            ).join('');
+        }
+
+        function runCode() {
+            const code = document.getElementById('codeEditor').value;
+            const language = document.getElementById('languageSelect').value;
+            const output = document.getElementById('codeOutput');
+            
+            output.innerHTML = '<div class="spinner"></div> Running code...';
+
+            setTimeout(() => {
+                if (language === 'javascript') {
+                    try {
+                        // Capture console.log output
+                        const originalLog = console.log;
+                        const logs = [];
+                        console.log = (...args) => {
+                            logs.push(args.join(' '));
+                        };
+
+                        // Execute code
+                        const result = eval(code);
+                        
+                        // Restore console.log
+                        console.log = originalLog;
+                        
+                        let outputText = logs.length > 0 ? logs.join('\n') : '';
+                        if (result !== undefined) {
+                            outputText += (outputText ? '\n' : '') + `Return value: ${result}`;
+                        }
+                        
+                        output.textContent = outputText || 'Code executed successfully (no output)';
+                        output.style.color = '#00ff00';
+                    } catch (error) {
+                        output.textContent = `Error: ${error.message}`;
+                        output.style.color = '#ff6b6b';
+                    }
+                } else {
+                    output.textContent = `Code execution simulation for ${language}:\n\n${code}\n\n✅ Code would execute successfully!\n(Note: This is a simulation - real execution requires a backend server)`;
+                    output.style.color = '#00ff00';
+                }
+            }, 1000);
+        }
+
+        function clearCode() {
+            if (confirm('Are you sure you want to clear all code?')) {
+                document.getElementById('codeEditor').value = '';
+                document.getElementById('codeOutput').textContent = 'Ready to run your code...';
+                document.getElementById('codeOutput').style.color = '#00ff00';
+                document.getElementById('errorsList').innerHTML = '<p style="color: #666; font-style: italic;">No errors detected. Click "Analyze Code" to check your code.</p>';
+                document.getElementById('suggestionsList').innerHTML = '<p style="color: #666; font-style: italic;">Write some code to get personalized suggestions!</p>';
+                updateStats('');
+            }
+        }
+
+        function generateExercise() {
+            const language = document.getElementById('languageSelect').value;
+            const exercise = analyzer.getRandomExercise(language);
+            const container = document.getElementById('exerciseContainer');
+            
+            container.innerHTML = `
+                <div style="background: white; padding: 15px; border-radius: 8px; border-left: 4px solid #667eea;">
+                    <h4 style="color: #667eea; margin-bottom: 10px;">${exercise.title}</h4>
+                    <p style="margin-bottom: 15px; color: #666;">${exercise.description}</p>
+                    <button class="btn" onclick="loadExercise('${exercise.title}', '${exercise.starter.replace(/'/g, "\\'")}')">📝 Start Exercise</button>
+                </div>
+            `;
+        }
+
+        function loadExercise(title, starter) {
+            document.getElementById('codeEditor').value = starter;
+            alert(`Exercise "${title}" loaded! Start coding in the editor above.`);
+        }
+
+        function loadTutorial(topic) {
+            const tutorial = analyzer.getTutorial(topic);
+            const container = document.getElementById('tutorialContent');
+            
+            if (container.classList.contains('active') && container.dataset.topic === topic) {
+                container.classList.remove('active');
+                return;
+            }
+            
+            container.innerHTML = tutorial.content;
+            container.dataset.topic = topic;
+            container.classList.add('active');
+        }
+
+        // Auto-update stats as user types
+        document.getElementById('codeEditor').addEventListener('input', function() {
+            updateStats(this.value);
+        });
+
+        // Initialize with sample code analysis
+        setTimeout(() => {
+            updateStats(document.getElementById('codeEditor').value);
+        }, 500);
+    </script>
+</body>
+</html>
